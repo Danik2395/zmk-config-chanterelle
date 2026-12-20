@@ -1,0 +1,6 @@
+# No whitespace after the comma or in your keyboard name!
+config SHIELD_CHANTERELLE_LEFT
+    def_bool $(shields_list_contains,chanterelle_left)
+
+config SHIELD_CHANTERELLE_RIGHT
+    def_bool $(shields_list_contains,chanterelle_right)

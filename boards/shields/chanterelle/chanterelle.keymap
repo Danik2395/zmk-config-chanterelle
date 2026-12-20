@@ -1,0 +1,145 @@
+/*
+ * Chanterelle — placeholder keymap.
+ *
+ * Position order follows the matrix transform (chanterelle.dtsi):
+ *   row 0..2: left half outer->inner (6), right half inner->outer (6)
+ *   row 3   : left thumbs t1..t5 (5), right thumbs t5..t1 (5)
+ *
+ * Letters follow the Graphite layout. Mods (home-row mod-taps, TAB/CAPS
+ * timers, ALT+BSPC) mirror nordDots/scripts/layout_intercept
+ * configs/test_config.c.
+ *
+ * Layers:
+ *   0 base
+ *   1 num     (numbers on the number-row positions)
+ *   2 special ([ ] = and friends)
+ *   3 nav     (hold CAPS; H/J/K/L positions -> arrows)
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+
+/ {
+    behaviors {
+        // Graphite non-standard shift pairs ('->_ , ,->? , -->" , /-><);
+        // "." -> ">" is the standard US pair and stays a plain &kp DOT.
+        g_sqt: graphite_sqt {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp SQT>, <&kp UNDERSCORE>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        g_comma: graphite_comma {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COMMA>, <&kp QUESTION>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        g_minus: graphite_minus {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp MINUS>, <&kp DQT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        g_fslh: graphite_slash {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp FSLH>, <&kp LT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+
+        // test_config.c taphold_config: idle_time 100, hold_time 200.
+        // Fast typing (prior idle < 100ms) taps immediately; otherwise the
+        // key becomes a potential hold for 200ms and another key press
+        // turns it into the modifier.
+        hrm: home_row_mod {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <200>;
+            require-prior-idle-ms = <100>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // test_config.c timer_config[KEY_TAB]: hold_time 125, hold ESC / tap TAB.
+        esc_tab: tab_esc_timer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <125>;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // test_config.c timer_config[KEY_CAPSLOCK]: hold_time 150, hold NAV
+        // layer / tap CAPS. "Smart" timer: any other key press while
+        // undecided activates the layer immediately (hold-preferred).
+        caps_nav: caps_nav_smart_timer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "hold-preferred";
+            tapping-term-ms = <150>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // "," with hold = Enter (125ms). Tap is routed through g_comma, so
+        // Shift+, still sends "?" (Graphite pair); the tap param cell is
+        // ignored because g_comma takes no cells.
+        comma_ret: comma_enter_timer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <125>;
+            bindings = <&kp>, <&g_comma>;
+        };
+
+        // test_config.c layers_config[LAYER_ALT_MASK]: BSPC while ALT held
+        // sends a clean Ctrl+Backspace (mods are cleared, ALT is not kept).
+        alt_bspc: alt_backspace {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp BSPC>, <&kp LC(BSPC)>;
+            mods = <MOD_LALT>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        default_layer {
+            bindings = <
+&esc_tab ESC TAB  &kp B  &kp L  &kp D  &kp W  &kp Z                    &g_sqt    &kp F    &kp O    &kp U    &kp J    &kp SEMI
+&caps_nav 3 CAPS  &hrm LSHFT N  &hrm LCTRL R  &kp T  &kp S  &kp G      &kp Y     &kp H    &kp A    &hrm RCTRL E  &hrm RSHFT I  &comma_ret RET COMMA
+&kp LSHFT &kp Q  &kp X  &kp M  &kp C  &kp V                            &kp K     &kp P    &kp DOT  &g_minus &g_fslh  &kp RSHFT
+&kp LGUI &kp LALT &kp SPACE &mo 1 &mo 2                                &mo 2 &mo 1 &kp SPACE &alt_bspc &kp RGUI
+            >;
+        };
+
+        num_layer {
+            bindings = <
+&trans &kp N1 &kp N2 &kp N3 &kp N4 &kp N5      &kp N6 &kp N7 &kp N8 &kp N9 &kp N0 &trans
+&trans &trans &trans &trans &trans &trans      &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans      &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans             &trans &trans &trans &trans &trans
+            >;
+        };
+
+        special_layer {
+            bindings = <
+&kp GRAVE &trans &trans &trans &trans &trans   &trans &trans &trans &kp LBKT &kp RBKT &kp EQUAL
+&trans &trans &trans &trans &trans &trans      &trans &trans &trans &trans &trans &kp BSLH
+&trans &trans &trans &trans &trans &trans      &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans             &trans &trans &trans &trans &trans
+            >;
+        };
+
+        nav_layer {
+            bindings = <
+&trans &trans &trans &trans &trans &trans      &trans &trans &trans &trans &trans &trans
+&trans &trans &trans &trans &trans &trans      &kp LEFT &kp DOWN &kp UP &kp RIGHT &trans &trans
+&trans &trans &trans &trans &trans &trans      &kp PG_DN &kp PG_UP &trans &trans &trans &trans
+&trans &trans &trans &trans &trans             &trans &trans &trans &trans &trans
+            >;
+        };
+    };
+};
