@@ -1,7 +1,7 @@
 if SHIELD_CHANTERELLE_LEFT
 
 config ZMK_KEYBOARD_NAME
-    default "Chanterelle"
+    default "chanterelle"
 
 config ZMK_SPLIT_ROLE_CENTRAL
     default y
